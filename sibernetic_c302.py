@@ -29,6 +29,7 @@ DEFAULTS = {
     "device": "ALL",
     "configuration": "worm",
     "noc302": False,
+    "vtk": False,
     "lems": None,
     "outDir": "simulations",
     "datareader": "SpreadsheetDataReader",
@@ -82,6 +83,14 @@ def process_args():
         default=DEFAULTS["noc302"],
         help="Use this flag to run Sibernetic with the inbuilt (Python based) sine wave generator, using specified duration/configuration etc. and saving in <outDir> directory, default: %s"
         % DEFAULTS["noc302"],
+    )
+
+    parser.add_argument(
+        "-vtk",
+        action="store_true",
+        default=DEFAULTS["vtk"],
+        help="Export the simulation results to VTK format, default: %s"
+        % DEFAULTS["vtk"],
     )
 
     parser.add_argument(
@@ -441,7 +450,7 @@ def run(a=None, **kwargs):
             sys.exit()
 
     command = (
-        "./Release/Sibernetic %s %s -f %s -no_g -l_to lpath=%s timelimit=%s timestep=%s logstep=%s device=%s"
+        "./Release/Sibernetic %s %s -f %s -no_g -l_to lpath=%s timelimit=%s timestep=%s logstep=%s device=%s %s"
         % (
             "" if a.noc302 else "-c302",
             "-q" if a.q else "",
@@ -451,6 +460,7 @@ def run(a=None, **kwargs):
             a.dt / 1000,
             a.logstep,
             a.device,
+            "-export_vtk" if a.vtk else "",
         )
     )
 
