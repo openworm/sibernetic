@@ -47,9 +47,9 @@ def restructure_output_for_omv(sim_dir):
     print("Saved restructured muscle activity data to: %s" % dat_file)
 
 
-
-
-def plot_and_save_positions(sim_ref, sim_dir, show_plot=False, types_to_plot={}, indices_to_save=[0]):
+def plot_and_save_positions(
+    sim_ref, sim_dir, show_plot=False, types_to_plot={}, indices_to_save=[0]
+):
 
     print(
         f"Plotting positions for simulation: {sim_ref} from directory: {sim_dir}"
