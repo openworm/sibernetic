@@ -88,7 +88,7 @@ run_test () {
 }
 
 # Demo 1: Falling cube
-run_test demo1 0.03 2e-5 20
+run_test demo1 0.03 2e-5 10
 
 # Demo 2: Elastic membranes
 run_test demo2 0.02 2e-5 20

@@ -16,7 +16,7 @@ import pprint
 
 pp = pprint.PrettyPrinter(indent=4)
 
-script_version = "0.2.1"  # This will change at different rate to C++ code...
+script_version = "0.2.4"  # This will change at different rate to C++ code...
 
 DEFAULTS = {
     "duration": 2.0,
@@ -471,6 +471,7 @@ def run(a=None, **kwargs):
     }
 
     sim_start = time.time()
+    start_time = time.strftime("%Y-%m-%d_%H-%M-%S", time.localtime())
 
     reportj = {}
 
@@ -545,6 +546,7 @@ def run(a=None, **kwargs):
         except Exception:
             pass  # Not currently required for sims
 
+    reportj["start_time"] = start_time
     reportj["generation_time"] = "%s s" % (sim_start - gen_start)
     reportj["run_time"] = "%s s" % (sim_end - sim_start)
     reportj["run_time_hr"] = "%s hr" % ((sim_end - sim_start) / 3600.0)
