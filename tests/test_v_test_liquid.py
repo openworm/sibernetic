@@ -12,7 +12,7 @@ def test_v_test_liquid():
         sim_dir=os.path.abspath(f"../simulations/{sim_ref}"),
         show_plot="-gui" in sys.argv,
         types_to_plot=types_to_plot,
-        index_to_save=1,
+        indices_to_save=[1],
     )
 
 
