@@ -1,0 +1,29 @@
+# Framework for running automated tests on Open Source Brain
+# See https://github.com/OpenSourceBrain/osb-model-validation for more details
+ 
+target: test_worm.py
+engine: Brian2  # This installs Brian2, but all we really need is a Python environment to run the script in
+mep: .test.worm.mep
+experiments:
+  Test1:
+    observables:
+      spike times:
+        file: 
+          path: ../simulations/test_opencl_worm/positions_test_opencl_worm_type_1.1_index_60.dat
+          columns: [0, 3]
+          scaling: [1, 1]
+        spike detection: 
+          method: threshold
+          threshold: 193.6
+        tolerance: 0
+  Test2:
+    observables:
+      spike times:
+        file: 
+          path: ../simulations/test_opencl_worm/positions_test_opencl_worm_type_1.1_index_60.dat
+          columns: [0, 2]
+          scaling: [1, 1]
+        spike detection: 
+          method: threshold
+          threshold: 9.9
+        tolerance: 0

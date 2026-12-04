@@ -1,0 +1,9 @@
+system: Testing 
+
+experiments:
+    Test1:
+        expected:
+            spike times: [1.6, 2.4, 7.2]
+    Test2:
+        expected:
+            spike times: [1.6, 3.6]
