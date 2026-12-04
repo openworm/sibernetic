@@ -22,6 +22,10 @@ sim_dir, reportj = run(
     simName="test_worm_alone_half",  # Explicitly set simulation name
 )
 
+if 'error' in reportj["completion_status"].lower() or 'failed' in reportj["completion_status"].lower():
+    print("TEST: Simulation failed with error: %s" % reportj["completion_status"])
+    exit(1)
+
 print("TEST: Saved simulation to: %s" % sim_dir)
 
 restructure_output_for_omv(sim_dir)
