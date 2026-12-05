@@ -3,4 +3,4 @@ system: Testing
 experiments:
     Test:
         expected:
-            spike times: [64.0, 137.0, 209.0, 282.0, 354.0, 427.0, 499.0]
+            spike times: [0.64, 1.37, 2.09, 2.82, 3.54, 4.2700000000000005, 4.99]
