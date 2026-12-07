@@ -1,7 +1,7 @@
 # Framework for running automated tests on Open Source Brain
 # See https://github.com/OpenSourceBrain/osb-model-validation for more details
  
-target: test_worm_alone_half.py
+target: test_worm_alone_half_run.py
 engine: Brian2  # This installs Brian2, but all we really need is a Python environment to run the script in
 mep: .test.wah.mep
 experiments:
