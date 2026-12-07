@@ -1,10 +1,11 @@
-name: Build AMD-APP-SDKInstaller for ubuntu-22.04
+name: Build using AMD-APP-SDKInstaller for ubuntu-24.04
 
 on:
   push:
     branches: [ master, dev*, ow*, test* ]
   pull_request:
     branches: [ master, dev*, ow*, test* ]
+  workflow_dispatch:
 
 jobs:
 
@@ -14,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runs-on: [ ubuntu-22.04 ]
+        runs-on: [ ubuntu-24.04 ]
 
     steps:
     - name: Set git to use LF
@@ -22,7 +23,7 @@ jobs:
         git config --global core.autocrlf false
         git config --global core.eol lf
         
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Install AMD OpenCL libraries needed for Sibernetic
       run: |
@@ -86,6 +87,8 @@ jobs:
         
         ls -alth simulations/*
         more simulations/test_*/report.json
+        echo "------  OMV report:"
+        more omv_*
 
 
     - name: Final version info
