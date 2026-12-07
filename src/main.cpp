@@ -42,7 +42,7 @@ bool load_to = false;
 bool skip_display_particles = false;
 bool skip_display_membranes = false;
 bool skip_display_connections = false;
-std::string version = "0.0.6";
+std::string version = "0.0.7";
 
 int usage() {
   std::cout
