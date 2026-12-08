@@ -168,6 +168,46 @@ class Configuration:
         return self.__str__()
 
 
+def extract_rar_configuration(rar_file):
+    """
+    Extract a .rar archived configuration file to a temporary folder and
+    return the path of the (single) configuration file inside it.
+    """
+    import shutil
+    import subprocess
+    import tempfile
+
+    tmp_dir = tempfile.mkdtemp(prefix="sib_config_")
+    rar_path = os.path.abspath(rar_file)
+
+    # bsdtar (default tar on macOS) can read RAR v4; GNU tar can't, so try others
+    commands = [
+        ["tar", "-xf", rar_path, "-C", tmp_dir],
+        ["bsdtar", "-xf", rar_path, "-C", tmp_dir],
+        ["unrar", "x", "-o+", rar_path, tmp_dir + os.sep],
+        ["7z", "x", f"-o{tmp_dir}", "-y", rar_path],
+    ]
+    for cmd in commands:
+        if shutil.which(cmd[0]) is None:
+            continue
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        extracted = [
+            os.path.join(root, f) for root, _, files in os.walk(tmp_dir) for f in files
+        ]
+        if result.returncode == 0 and extracted:
+            if len(extracted) > 1:
+                raise ValueError(
+                    f"Expected one file in {rar_file}, found {len(extracted)}: {extracted}"
+                )
+            print(f"Extracted {rar_file} to {extracted[0]} (using {cmd[0]})")
+            return extracted[0]
+
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    raise RuntimeError(
+        f"Could not extract {rar_file}: need one of tar (bsdtar), unrar or 7z which supports RAR"
+    )
+
+
 def load_configuration_file(filename, verbose=False):
     configuration = Configuration()
     current_section = None
@@ -175,6 +215,11 @@ def load_configuration_file(filename, verbose=False):
     print("Loading configuration from:", os.path.abspath(filename))
     if not os.path.exists(filename):
         raise FileNotFoundError(f"Configuration file {filename} does not exist.")
+
+    extracted_dir = None
+    if filename.endswith(".rar"):
+        filename = extract_rar_configuration(filename)
+        extracted_dir = os.path.dirname(filename)
 
     with open(filename, "r") as file:
         pos_count = 0
@@ -194,7 +239,9 @@ def load_configuration_file(filename, verbose=False):
                 current_section = section_name
                 continue
 
-            if current_section == SIMULATION_BOX:
+            # Older config files (e.g. in the .rar archives) have the 6
+            # simulation box values at the top, without a section header
+            if current_section == SIMULATION_BOX or current_section is None:
                 configuration.simulation_box.append(float(line))
 
             elif current_section == PHYSICAL_PARAMETERS:
@@ -243,6 +290,11 @@ def load_configuration_file(filename, verbose=False):
                 if verbose:
                     print("Checking particle membrane index line: %s" % line)
                 configuration.particle_mem_index.append(int(line))
+
+    if extracted_dir is not None:
+        import shutil
+
+        shutil.rmtree(extracted_dir, ignore_errors=True)
 
     return configuration
 
@@ -337,19 +389,88 @@ def write_configuration_file(
         file.write("[end]\n")
 
 
+def plot_configuration_3d(configuration, title=None, nogui=False):
+    """
+    Plot the particles of a Configuration in 3D with pyvista, using the same
+    per-type colors/sizes as SiberneticReplay.py, plus the simulation box.
+    """
+    import numpy as np
+    import pyvista as pv
+
+    from SiberneticReplay import get_color_info_for_type
+
+    # Group by (color, info, size) rather than exact type, as some configs
+    # encode position along the body in the type (e.g. 2.1051, 2.1052, ...)
+    groups = {}
+    for p in configuration.particles.values():
+        x, y, z, type_ = p[POSITION]
+        key = get_color_info_for_type(type_)
+        groups.setdefault(key, []).append((x, y, z))
+
+    plotter = pv.Plotter(title=title)
+
+    for (color, info, size), points in groups.items():
+        print(f"  Plotting {len(points)} points of type: {info} ({color})")
+        plotter.add_mesh(
+            pv.PolyData(np.array(points)),
+            color=color,
+            point_size=size,
+            render_points_as_spheres=True,
+            label=f"{info} ({len(points)})",
+        )
+
+    if len(configuration.simulation_box) == 6:
+        plotter.add_mesh(
+            pv.Box(bounds=configuration.simulation_box),
+            color="grey",
+            style="wireframe",
+        )
+
+    plotter.window_size = [1600, 800]
+    plotter.set_background("white")
+    plotter.add_axes()
+    plotter.add_legend(bcolor="white", face="circle")
+    plotter.camera_position = "yz"
+    plotter.camera.elevation = 25
+
+    if not nogui:
+        plotter.show()
+
+    return plotter
+
+
 if __name__ == "__main__":
     import sys
 
-    if len(sys.argv) == 2 and sys.argv[1] == "-w2":
-        config_file = "configuration/worm_alone_half_resolution"
-        config_file = "configuration/worm_swim_half_resolution"
+    if "-3d" in sys.argv:
+        idx = sys.argv.index("-3d")
+        if idx + 1 >= len(sys.argv):
+            print("Usage: python ConfigBuilder.py -3d <configuration_file> [-nogui]")
+            sys.exit(1)
+        config_file = sys.argv[idx + 1]
+        conf = load_configuration_file(config_file)
+        print("Configuration loaded: %s" % conf)
+        plot_configuration_3d(
+            conf, title=os.path.basename(config_file), nogui="-nogui" in sys.argv
+        )
+
+    elif len(sys.argv) == 2 and sys.argv[1] == "-w2":
+        config_file_worm = "configuration/worm_alone_half_resolution"
+
+        config_file_env = "configuration/worm_alone_half_resolution"
+        config_file_env = "configuration/worm_swim_half_resolution"
+        config_file_env = "configuration/worm_crawl_half_resolution"
+
+        config_file_worm = "configuration/worm_no_water"
+        config_file_env = "configuration/worm_no_water"
 
         out_file = "configuration/multiworm"
-        conf = load_configuration_file(
-            config_file,
+
+        conf_worm = load_configuration_file(
+            config_file_worm,
         )
-        conf2 = load_configuration_file(
-            config_file,
+        conf_env = load_configuration_file(
+            config_file_env,
         )
 
         print("-----")
@@ -363,14 +484,14 @@ if __name__ == "__main__":
             (-25, 20, 65),
         ]
         positions = [
-            (25, 20, 5),
-            (5, 30, 25),
-            (5, 20, 65),
+            (-15, 15, 25),
+            (15, 15, 100),
+            (30, 0, -20),
         ]
 
         adds = []
         for p in positions:
-            particles, connections = conf.get_particles(
+            particles, connections = conf_worm.get_particles(
                 translate=p,
                 include_liquid=False,
                 include_elastic=True,
@@ -380,17 +501,17 @@ if __name__ == "__main__":
                 " Adding %s particles with %s connections to configuration."
                 % (len(particles), len(connections))
             )
-            conf2.add_particles(particles, connections)
+            conf_env.add_particles(particles, connections)
 
         write_configuration_file(
             out_file,
-            conf2,
+            conf_env,
             verbose=True,
             include_liquid=True,
             include_elastics=True,
             include_boundary=True,
         )
-        print("Configuration loaded for test: %s" % conf)
+        print("Configuration loaded for test: %s" % conf_env)
 
         print("================================")
         conf3 = load_configuration_file(out_file)
@@ -411,10 +532,11 @@ if __name__ == "__main__":
         print("-----")
         positions = []
 
-        space = 20
-        for x in range(-20, 60, space):
-            for y in range(20, 120, space):
-                for z in range(-20, 200, space):
+        space = 14
+
+        for x in range(-2 * space, 4 * space, space):
+            for y in range(-1 * space, 1 * space, space):
+                for z in range(-1 * space, 4 * space, space):
                     print("Adding box at position: ", x, y, z)
                     positions.append((x, y, z))
 
@@ -423,7 +545,7 @@ if __name__ == "__main__":
             particles, connections = conf_box.get_particles(
                 translate=p,
                 include_liquid=True,
-                include_elastic=False,
+                include_elastic=True,
                 include_boundary=False,
             )
             print(

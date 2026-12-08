@@ -4,3 +4,9 @@ experiments:
     Test:
         expected:
             spike times: [0.000365]
+    Test1:
+        expected:
+            spike times: [6.4, 12.0, 16.4, 64.0]
+    Test2:
+        expected:
+            spike times: [8.4, 20.0]
