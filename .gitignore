@@ -44,7 +44,6 @@ buffers/position_buffer.txt
 /release
 rebuild.sh
 rebuildandrun.sh
-./x86_64
 
 #Apple stuff
 .DS_Store
@@ -54,6 +53,7 @@ build
 /Release
 
 x86_64
+arm64
 /*.dat
 src/*.dat
 
@@ -80,8 +80,8 @@ simulations
 /omv_report
 /AMD-APP-*
 /w2d.sh
-/tests/NeuroML/exPGSR21_103_10s_nml_musc/*.dat
-/tests/NeuroML/exPGSR21_103_10s_nml_musc/report*.txt
-/tests/NeuroML/exPGSR21_23_10s_nml_musc/*.dat
-/tests/NeuroML/exPGSR21_23_10s_nml_musc/report*.txt
+/tests/NeuroML/*/*.dat
+/tests/NeuroML/*/report*.txt
+/tests/NeuroML/*/*.mod
+/tests/NeuroML/*/*_nrn.py
 /benchmarks

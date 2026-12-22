@@ -2,7 +2,7 @@
 
     <!-- 
 
-        This LEMS file has been automatically generated using PyNeuroML v1.3.22 (libNeuroML v0.6.8)
+        This LEMS file has been automatically generated using PyNeuroML v1.3.26 (libNeuroML v0.6.8)
 
      -->
 
@@ -21,7 +21,7 @@
     <Include file="Worm2D.net.nml"/>
 
     <Simulation id="Worm2D" length="10000.0ms" step="1.0ms" target="Worm2DNet" seed="12345">  <!-- Note seed: ensures same random numbers used every run -->
-        <Display id="display0" title="States" timeScale="1ms" xmin="-1000.0" xmax="11000." ymin="-15" ymax="10">
+        <Display id="display0" title="States" timeScale="1ms" xmin="-1000.0" xmax="11000.00000000001" ymin="-15" ymax="10">
             <Line id="AS_0_AS" quantity="PopAS/0/AS/state" scale="1" color="#F0F8FF" timeScale="1ms"/>
             <Line id="DA_0_DA" quantity="PopDA/0/DA/state" scale="1" color="#FAEBD7" timeScale="1ms"/>
             <Line id="DB_0_DB" quantity="PopDB/0/DB/state" scale="1" color="#00FFFF" timeScale="1ms"/>
@@ -73,7 +73,7 @@
             <Line id="VA_6_VA" quantity="PopVA/6/VA/state" scale="1" color="#FF00FF" timeScale="1ms"/>
         </Display>
 
-        <Display id="display1" title="Outputs" timeScale="1ms" xmin="-1000.0" xmax="11000." ymin="-.1" ymax="1">
+        <Display id="display1" title="Outputs" timeScale="1ms" xmin="-1000.0" xmax="11000.00000000001" ymin="-.1" ymax="1">
             <Line id="AS_0_AS" quantity="PopAS/0/AS/output" scale="1" color="#F0F8FF" timeScale="1ms"/>
             <Line id="DA_0_DA" quantity="PopDA/0/DA/output" scale="1" color="#FAEBD7" timeScale="1ms"/>
             <Line id="DB_0_DB" quantity="PopDB/0/DB/output" scale="1" color="#00FFFF" timeScale="1ms"/>
@@ -125,7 +125,7 @@
             <Line id="VA_6_VA" quantity="PopVA/6/VA/output" scale="1" color="#FF00FF" timeScale="1ms"/>
         </Display>
 
-        <Display id="display0_VM" title="States" timeScale="1ms" xmin="-1000.0" xmax="11000." ymin="-15" ymax="10">
+        <Display id="display0_VM" title="States" timeScale="1ms" xmin="-1000.0" xmax="11000.00000000001" ymin="-15" ymax="10">
             <Line id="MV1_0_MV1" quantity="PopMV1/0/MV1/state" scale="1" color="#F0F8FF" timeScale="1ms"/>
             <Line id="MV1_1_MV1" quantity="PopMV1/1/MV1/state" scale="1" color="#FAEBD7" timeScale="1ms"/>
             <Line id="MV1_2_MV1" quantity="PopMV1/2/MV1/state" scale="1" color="#00FFFF" timeScale="1ms"/>
@@ -152,7 +152,7 @@
             <Line id="MV1_23_MV1" quantity="PopMV1/23/MV1/state" scale="1" color="#B8860B" timeScale="1ms"/>
         </Display>
 
-        <Display id="display0_DM" title="States" timeScale="1ms" xmin="-1000.0" xmax="11000." ymin="-15" ymax="10">
+        <Display id="display0_DM" title="States" timeScale="1ms" xmin="-1000.0" xmax="11000.00000000001" ymin="-15" ymax="10">
             <Line id="MD1_0_MD1" quantity="PopMD1/0/MD1/state" scale="1" color="#F0F8FF" timeScale="1ms"/>
             <Line id="MD1_1_MD1" quantity="PopMD1/1/MD1/state" scale="1" color="#FAEBD7" timeScale="1ms"/>
             <Line id="MD1_2_MD1" quantity="PopMD1/2/MD1/state" scale="1" color="#00FFFF" timeScale="1ms"/>
