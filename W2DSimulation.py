@@ -152,10 +152,11 @@ class W2DSimulation:
         metadata = {}
         if self.sim_data is not None:
             for k in sorted(self.sim_data.keys()):
-                metadata[k] = self.sim_data[k]
+                prefix = "SIM:" if k not in ["Duration", "Transient"] else ""
+                metadata[f"{prefix}{k}"] = self.sim_data[k]
         if self.evol_data is not None:
             for k in sorted(self.evol_data.keys()):
-                metadata[k] = self.evol_data[k]
+                metadata[f"EVOL:{k}"] = self.evol_data[k]
         return metadata
 
     def display_traces(self, show=True):
